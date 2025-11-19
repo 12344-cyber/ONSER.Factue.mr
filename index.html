@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام فواتير المياه الإلكتروني - ONSER</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a6bb3;
+            --primary-dark: #0d4d82;
+            --primary-light: #4a93d4;
+            --secondary: #2ecc71;
+            --secondary-dark: #27ae60;
+            --accent: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --border: #dee2e6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 10px;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--secondary);
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 12px;
+            text-align: center;
+            padding: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .app-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .app-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .contact-info {
+            font-size: 12px;
+            margin-top: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .preview-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section-title {
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 13px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(26, 107, 179, 0.2);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        @media (max-width: 576px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(to right, var(--primary-dark), var(--primary));
+        }
+        
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, var(--secondary), var(--secondary-dark));
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(to right, var(--secondary-dark), #219653);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .invoice-preview {
+            border: 1px solid var(--border);
+            padding: 15px;
+            flex-grow: 1;
+            background: white;
+            overflow: auto;
+            border-radius: 5px;
+            font-size: 12px;
+            max-height: 500px;
+        }
+        
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        
+        .invoice-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .invoice-subtitle {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .invoice-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .invoice-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .invoice-detail-item {
+            margin-bottom: 6px;
+            display: flex;
+        }
+        
+        .invoice-detail-label {
+            font-weight: 600;
+            width: 120px;
+            color: var(--primary);
+            font-size: 11px;
+        }
+        
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 11px;
+        }
+        
+        .invoice-table th, .invoice-table td {
+            border: 1px solid var(--border);
+            padding: 6px;
+            text-align: center;
+        }
+        
+        .invoice-table th {
+            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 600;
+        }
+        
+        .invoice-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .invoice-totals {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        .invoice-totals table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .invoice-totals td {
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .invoice-totals tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .invoice-totals .total-label {
+            font-weight: 700;
+            text-align: right;
+            color: var(--primary);
+            font-size: 11px;
+        }
+        
+        .invoice-totals .total-value {
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        
+        .invoice-footer {
+            margin-top: 15px;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            font-size: 10px;
+            color: var(--gray);
+        }
+        
+        .invoice-note {
+            margin-bottom: 5px;
+            padding: 4px 6px;
+            background: #f8f9fa;
+            border-right: 2px solid var(--warning);
+            border-radius: 3px;
+        }
+        
+        .signature-area {
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .signature-line {
+            width: 150px;
+            border-bottom: 1px solid var(--border);
+            margin-top: 25px;
+        }
+        
+        .success-message {
+            background: var(--success);
+            color: white;
+            padding: 8px 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 12px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            padding: 15px;
+            background: var(--dark);
+            color: white;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        
+        .footer-contact {
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        
+        .designer-credit {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .compact-view {
+            display: none;
+        }
+        
+        @media (max-height: 700px) {
+            .compact-view {
+                display: block;
+            }
+            
+            .invoice-preview {
+                max-height: 350px;
+            }
+            
+            .main-content {
+                gap: 10px;
+            }
+            
+            .form-section, .preview-section {
+                padding: 10px;
+            }
+        }
+        
+        .export-container {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <div class="logo">المكتب الوطني<br>لخدمات الماء</div>
+                <div>
+                    <h1 class="app-title">نظام فواتير المياه الإلكتروني</h1>
+                    <p class="app-subtitle">الحل المتكامل لإدارة فواتير المياه</p>
+                    <div class="contact-info">للتواصل: 26361821</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="form-section">
+                <h2 class="section-title">إدخال بيانات الفاتورة</h2>
+                
+                <div class="form-group">
+                    <label for="invoice-year">سنة الفوترة</label>
+                    <input type="number" id="invoice-year" value="2025">
+                </div>
+                
+                <div class="form-group">
+                    <label for="invoice-date">تاريخ الفوترة</label>
+                    <input type="date" id="invoice-date" value="2025-10-25">
+                </div>
+                
+                <div class="form-group">
+                    <label for="invoice-number">رقم الفاتورة</label>
+                    <input type="text" id="invoice-number" value="844/ بوكارة /2025">
+                </div>
+                
+                <div class="form-group">
+                    <label for="water-network">شبكة المياه</label>
+                    <input type="text" id="water-network" value="بوكارة">
+                </div>
+                
+                <div class="form-group">
+                    <label for="quarter">الحي</label>
+                    <input type="text" id="quarter" value="3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer-name">اسم المشترك</label>
+                    <input type="text" id="customer-name" value="محمد الأمين سيدين">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-ref">الرقم المرجعي</label>
+                        <input type="text" id="customer-ref" value="3503GI0303GDBG75">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bankily-ref">الرقم بنكيلي</label>
+                        <input type="text" id="bankily-ref" value="3503GI0303D13583">
+                    </div>
+                </div>
+                
+                <h3 class="section-title">تفاصيل الاستهلاك</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="old-index">قراءة العداد القديمة</label>
+                        <input type="number" id="old-index" value="282.0" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new-index">قراءة العداد الجديدة</label>
+                        <input type="number" id="new-index" value="307.0" step="0.1">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first-tier-price">سعر الشريحة الأولى</label>
+                        <input type="number" id="first-tier-price" value="9.9" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="second-tier-price">سعر الشريحة الثانية</label>
+                        <input type="number" id="second-tier-price" value="28.3" step="0.1">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="arrears">المتأخرات السابقة</label>
+                    <input type="number" id="arrears" value="-234.3" step="0.1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="fixed-tax">الضريبة الثابتة</label>
+                    <input type="number" id="fixed-tax" value="110.0" step="0.1">
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="generate-btn">
+                        <span>إنشاء الفاتورة</span>
+                    </button>
+                    <button class="btn btn-secondary" id="reset-btn">
+                        <span>إعادة تعيين</span>
+                    </button>
+                </div>
+                
+                <div id="success-message" class="success-message hidden">
+                    تم إنشاء الفاتورة بنجاح!
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h2 class="section-title">معاينة الفاتورة</h2>
+                
+                <div class="invoice-preview" id="invoice-preview">
+                    <div class="invoice-header">
+                        <div class="invoice-title">OFFICE NATIONAL DES SERVICES D'EAU EN MILIEU RURAL (ONSER)</div>
+                        <div class="invoice-subtitle">المكتب الوطني لخدمات الماء في الوسط الريفي (م.و.خ.م.ر)</div>
+                        <div class="invoice-subtitle">Département Commercial - القطاع التجاري</div>
+                    </div>
+                    
+                    <div class="invoice-details">
+                        <div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">L'Année de Facture:</span>
+                                <span id="preview-year">2025</span>
+                            </div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">DATE DE RELEVE:</span>
+                                <span id="preview-date">25/10/2025</span>
+                            </div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">FACTURE N°:</span>
+                                <span id="preview-number">844/ BOUGAARA /2025</span>
+                            </div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">A.E.P de:</span>
+                                <span id="preview-network">BOUGAARA</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">Quartier:</span>
+                                <span id="preview-quarter">3</span>
+                            </div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">Abonné:</span>
+                                <span id="preview-customer">MED LEMIN SIDINE</span>
+                            </div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">Ref Abonné:</span>
+                                <span id="preview-ref">3503GI0303GDBG75</span>
+                            </div>
+                            <div class="invoice-detail-item">
+                                <span class="invoice-detail-label">Ref Bankily:</span>
+                                <span id="preview-bankily">3503GI0303D13583</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>N° Compteur<br>رقم الحاسبة</th>
+                                <th>Ancien Index<br>العداد القديم</th>
+                                <th>Nouvel Index<br>العداد الجديد</th>
+                                <th>Consommation Facturée<br>الإستهلاك المفوتر</th>
+                                <th>Prix<br>السعر</th>
+                                <th>Montant dû<br>المبلغ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>1ere Tranche :BG75</td>
+                                <td id="preview-old-index">282.0</td>
+                                <td>20.0</td>
+                                <td id="preview-first-consumption">9.9</td>
+                                <td id="preview-first-price">9.9</td>
+                                <td id="preview-first-amount">198.0</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>2ieme Tranche :BG75</td>
+                                <td></td>
+                                <td id="preview-new-index">307.0</td>
+                                <td id="preview-second-consumption">5.0</td>
+                                <td id="preview-second-price">28.3</td>
+                                <td id="preview-second-amount">141.5</td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" style="text-align: left; font-weight: bold;">Total المجموع</td>
+                                <td id="preview-total">339.5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="invoice-totals">
+                        <table>
+                            <tr>
+                                <td class="total-label">Arrières المتأخرات</td>
+                                <td class="total-value" id="preview-arrears">-234.3</td>
+                            </tr>
+                            <tr>
+                                <td class="total-label">Tax Fix . 55/Mois الضريبة الثابتة</td>
+                                <td class="total-value" id="preview-tax">110.0</td>
+                            </tr>
+                            <tr>
+                                <td class="total-label">Total G المجموع العام</td>
+                                <td class="total-value" id="preview-general-total">215.2</td>
+                            </tr>
+                            <tr>
+                                <td class="total-label">Soit en MRO مايعادل</td>
+                                <td class="total-value" id="preview-mro">2,152.0</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="invoice-footer">
+                        <div class="invoice-note">
+                            NB: La Facture doit être payée à 3 jours de sa reception
+                        </div>
+                        <div class="invoice-note">
+                            Les frais de remise en cas de coupure sont a la charge du client
+                        </div>
+                        <div class="invoice-note">
+                            تنبيه : يجب تسديد هذه الفاتورة في أجل أقصاه 3 أيام من استلامها
+                        </div>
+                        <div class="invoice-note">
+                            في حالة القطع يتحمل الزبون تكاليف ارجاع
+                        </div>
+                        
+                        <div class="signature-area">
+                            <div>Signature التوقيع</div>
+                            <div class="signature-line"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-success" id="download-png-btn">
+                        <span>تحميل كصورة</span>
+                    </button>
+                    <button class="btn btn-success" id="download-pdf-btn">
+                        <span>تحميل كPDF</span>
+                    </button>
+                    <button class="btn btn-primary" id="print-btn">
+                        <span>طباعة الفاتورة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-contact">
+                للاستفسارات والدعم الفني: 26361821
+            </div>
+            <div class="designer-credit">
+                تم التصميم والتطوير بواسطة <strong>تصميم أج آجمار</strong> - جميع الحقوق محفوظة 2025
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const generateBtn = document.getElementById('generate-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const downloadPngBtn = document.getElementById('download-png-btn');
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
+        const printBtn = document.getElementById('print-btn');
+        const successMessage = document.getElementById('success-message');
+        
+        // عناصر الإدخال
+        const invoiceYear = document.getElementById('invoice-year');
+        const invoiceDate = document.getElementById('invoice-date');
+        const invoiceNumber = document.getElementById('invoice-number');
+        const waterNetwork = document.getElementById('water-network');
+        const quarter = document.getElementById('quarter');
+        const customerName = document.getElementById('customer-name');
+        const customerRef = document.getElementById('customer-ref');
+        const bankilyRef = document.getElementById('bankily-ref');
+        const oldIndex = document.getElementById('old-index');
+        const newIndex = document.getElementById('new-index');
+        const firstTierPrice = document.getElementById('first-tier-price');
+        const secondTierPrice = document.getElementById('second-tier-price');
+        const arrears = document.getElementById('arrears');
+        const fixedTax = document.getElementById('fixed-tax');
+        
+        // عناصر المعاينة
+        const previewYear = document.getElementById('preview-year');
+        const previewDate = document.getElementById('preview-date');
+        const previewNumber = document.getElementById('preview-number');
+        const previewNetwork = document.getElementById('preview-network');
+        const previewQuarter = document.getElementById('preview-quarter');
+        const previewCustomer = document.getElementById('preview-customer');
+        const previewRef = document.getElementById('preview-ref');
+        const previewBankily = document.getElementById('preview-bankily');
+        const previewOldIndex = document.getElementById('preview-old-index');
+        const previewNewIndex = document.getElementById('preview-new-index');
+        const previewFirstConsumption = document.getElementById('preview-first-consumption');
+        const previewFirstPrice = document.getElementById('preview-first-price');
+        const previewFirstAmount = document.getElementById('preview-first-amount');
+        const previewSecondConsumption = document.getElementById('preview-second-consumption');
+        const previewSecondPrice = document.getElementById('preview-second-price');
+        const previewSecondAmount = document.getElementById('preview-second-amount');
+        const previewTotal = document.getElementById('preview-total');
+        const previewArrears = document.getElementById('preview-arrears');
+        const previewTax = document.getElementById('preview-tax');
+        const previewGeneralTotal = document.getElementById('preview-general-total');
+        const previewMro = document.getElementById('preview-mro');
+        
+        // تهيئة القيم الافتراضية
+        function initializeValues() {
+            // حساب الاستهلاك والمدفوعات بناءً على القيم المدخلة
+            const oldIndexVal = parseFloat(oldIndex.value) || 0;
+            const newIndexVal = parseFloat(newIndex.value) || 0;
+            const firstTierPriceVal = parseFloat(firstTierPrice.value) || 0;
+            const secondTierPriceVal = parseFloat(secondTierPrice.value) || 0;
+            const arrearsVal = parseFloat(arrears.value) || 0;
+            const fixedTaxVal = parseFloat(fixedTax.value) || 0;
+            
+            // حساب الاستهلاك
+            const firstTierConsumption = Math.min(20, newIndexVal - oldIndexVal);
+            const secondTierConsumption = Math.max(0, newIndexVal - oldIndexVal - 20);
+            
+            // حساب المبالغ
+            const firstTierAmount = firstTierConsumption * firstTierPriceVal;
+            const secondTierAmount = secondTierConsumption * secondTierPriceVal;
+            const totalConsumption = firstTierAmount + secondTierAmount;
+            const generalTotal = totalConsumption + arrearsVal + fixedTaxVal;
+            const mroEquivalent = generalTotal * 10; // تحويل إلى MRO
+            
+            // تحديث المعاينة
+            previewYear.textContent = invoiceYear.value;
+            
+            // تنسيق التاريخ
+            const dateObj = new Date(invoiceDate.value);
+            const formattedDate = `${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}`;
+            previewDate.textContent = formattedDate;
+            
+            previewNumber.textContent = invoiceNumber.value;
+            previewNetwork.textContent = waterNetwork.value;
+            previewQuarter.textContent = quarter.value;
+            previewCustomer.textContent = customerName.value;
+            previewRef.textContent = customerRef.value;
+            previewBankily.textContent = bankilyRef.value;
+            previewOldIndex.textContent = oldIndexVal.toFixed(1);
+            previewNewIndex.textContent = newIndexVal.toFixed(1);
+            previewFirstConsumption.textContent = firstTierConsumption.toFixed(1);
+            previewFirstPrice.textContent = firstTierPriceVal.toFixed(1);
+            previewFirstAmount.textContent = firstTierAmount.toFixed(1);
+            previewSecondConsumption.textContent = secondTierConsumption.toFixed(1);
+            previewSecondPrice.textContent = secondTierPriceVal.toFixed(1);
+            previewSecondAmount.textContent = secondTierAmount.toFixed(1);
+            previewTotal.textContent = totalConsumption.toFixed(1);
+            previewArrears.textContent = arrearsVal.toFixed(1);
+            previewTax.textContent = fixedTaxVal.toFixed(1);
+            previewGeneralTotal.textContent = generalTotal.toFixed(1);
+            previewMro.textContent = mroEquivalent.toFixed(1);
+        }
+        
+        // تحديث المعاينة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeValues();
+            
+            // تعيين الحد الأدنى للتاريخ إلى اليوم
+            const today = new Date().toISOString().split('T')[0];
+            invoiceDate.min = today;
+        });
+        
+        // تحديث المعاينة عند تغيير القيم
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('input', initializeValues);
+        });
+        
+        // إنشاء الفاتورة
+        generateBtn.addEventListener('click', function() {
+            initializeValues();
+            successMessage.textContent = 'تم إنشاء الفاتورة بنجاح!';
+            successMessage.classList.remove('hidden');
+            
+            // إخفاء رسالة النجاح بعد 3 ثوانٍ
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 3000);
+        });
+        
+        // إعادة تعيين النموذج
+        resetBtn.addEventListener('click', function() {
+            invoiceYear.value = '2025';
+            invoiceDate.value = '2025-10-25';
+            invoiceNumber.value = '844/ بوكارة /2025';
+            waterNetwork.value = 'بوكارة';
+            quarter.value = '3';
+            customerName.value = 'محمد الأمين سيدين';
+            customerRef.value = '3503GI0303GDBG75';
+            bankilyRef.value = '3503GI0303D13583';
+            oldIndex.value = '282.0';
+            newIndex.value = '307.0';
+            firstTierPrice.value = '9.9';
+            secondTierPrice.value = '28.3';
+            arrears.value = '-234.3';
+            fixedTax.value = '110.0';
+            
+            initializeValues();
+        });
+        
+        // تحميل الفاتورة كصورة PNG
+        downloadPngBtn.addEventListener('click', function() {
+            const invoiceElement = document.getElementById('invoice-preview');
+            
+            // إنشاء عنصر مؤقت للتصدير بحجم مناسب
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.left = '-9999px';
+            tempContainer.style.top = '0';
+            tempContainer.style.width = '800px';
+            tempContainer.style.padding = '20px';
+            tempContainer.style.background = 'white';
+            tempContainer.style.fontSize = '14px';
+            
+            // نسخ محتوى الفاتورة إلى العنصر المؤقت
+            tempContainer.innerHTML = invoiceElement.innerHTML;
+            document.body.appendChild(tempContainer);
+            
+            html2canvas(tempContainer, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                width: tempContainer.scrollWidth,
+                height: tempContainer.scrollHeight
+            }).then(canvas => {
+                // إزالة العنصر المؤقت
+                document.body.removeChild(tempContainer);
+                
+                const link = document.createElement('a');
+                link.download = `فاتورة_مياه_${invoiceNumber.value}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+        
+        // تحميل الفاتورة كPDF
+        downloadPdfBtn.addEventListener('click', function() {
+            const invoiceElement = document.getElementById('invoice-preview');
+            
+            // إنشاء عنصر مؤقت للتصدير بحجم مناسب
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.left = '-9999px';
+            tempContainer.style.top = '0';
+            tempContainer.style.width = '800px';
+            tempContainer.style.padding = '20px';
+            tempContainer.style.background = 'white';
+            tempContainer.style.fontSize = '14px';
+            
+            // نسخ محتوى الفاتورة إلى العنصر المؤقت
+            tempContainer.innerHTML = invoiceElement.innerHTML;
+            document.body.appendChild(tempContainer);
+            
+            html2canvas(tempContainer, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                width: tempContainer.scrollWidth,
+                height: tempContainer.scrollHeight
+            }).then(canvas => {
+                // إزالة العنصر المؤقت
+                document.body.removeChild(tempContainer);
+                
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190;
+                const pageHeight = 280;
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                pdf.save(`فاتورة_مياه_${invoiceNumber.value}.pdf`);
+            });
+        });
+        
+        // طباعة الفاتورة
+        printBtn.addEventListener('click', function() {
+            const invoiceElement = document.getElementById('invoice-preview');
+            const newWindow = window.open('', '_blank');
+            newWindow.document.write(`
+                <html>
+                <head>
+                    <title>طباعة الفاتورة</title>
+                    <style>
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            direction: rtl; 
+                            margin: 15px; 
+                            font-size: 14px;
+                        }
+                        .invoice-header { text-align: center; margin-bottom: 20px; }
+                        .invoice-title { font-size: 18px; font-weight: bold; }
+                        .invoice-subtitle { font-size: 14px; color: #666; }
+                        .invoice-details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+                        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px; }
+                        .invoice-table th, .invoice-table td { border: 1px solid #000; padding: 8px; text-align: center; }
+                        .invoice-totals { width: 100%; margin-bottom: 20px; }
+                        .invoice-footer { margin-top: 20px; }
+                        .invoice-note { margin-bottom: 8px; padding: 5px 8px; background: #f5f5f5; border-right: 2px solid #ffc107; }
+                        .signature-area { margin-top: 30px; }
+                        .signature-line { width: 200px; border-bottom: 1px solid #000; margin-top: 30px; }
+                        @media print {
+                            body { margin: 10px; }
+                            button { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${invoiceElement.innerHTML}
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            newWindow.document.close();
+        });
+    </script>
+</body>
+</html>

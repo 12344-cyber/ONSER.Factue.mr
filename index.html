@@ -1,980 +1,706 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام فواتير المياه الإلكتروني - ONSER</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <style>
-        :root {
-            --primary: #1a6bb3;
-            --primary-dark: #0d4d82;
-            --primary-light: #4a93d4;
-            --secondary: #2ecc71;
-            --secondary-dark: #27ae60;
-            --accent: #e74c3c;
-            --light: #f8f9fa;
-            --dark: #343a40;
-            --gray: #6c757d;
-            --border: #dee2e6;
-            --success: #28a745;
-            --warning: #ffc107;
-            --danger: #dc3545;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            color: var(--dark);
-            line-height: 1.5;
-            min-height: 100vh;
-            padding: 10px;
-            font-size: 14px;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        header {
-            background: linear-gradient(to right, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 15px 0;
-            text-align: center;
-            margin-bottom: 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            position: relative;
-        }
-        
-        header::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: var(--secondary);
-        }
-        
-        .logo-section {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 10px;
-        }
-        
-        .logo {
-            width: 60px;
-            height: 60px;
-            background: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: var(--primary);
-            font-size: 12px;
-            text-align: center;
-            padding: 5px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        
-        .app-title {
-            font-size: 20px;
-            font-weight: 700;
-        }
-        
-        .app-subtitle {
-            font-size: 14px;
-            opacity: 0.9;
-            margin-bottom: 5px;
-        }
-        
-        .contact-info {
-            font-size: 12px;
-            margin-top: 5px;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 5px 10px;
-            border-radius: 15px;
-            display: inline-block;
-        }
-        
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        
-        @media (max-width: 992px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        .form-section {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-        }
-        
-        .preview-section {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .section-title {
-            margin-bottom: 15px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--primary);
-            color: var(--primary);
-            font-size: 16px;
-            font-weight: 600;
-        }
-        
-        .form-group {
-            margin-bottom: 12px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: var(--dark);
-            font-size: 13px;
-        }
-        
-        input, select {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            font-size: 14px;
-            transition: all 0.3s;
-        }
-        
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(26, 107, 179, 0.2);
-        }
-        
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        
-        @media (max-width: 576px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        .btn {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        
-        .btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        
-        .btn:active {
-            transform: translateY(0);
-        }
-        
-        .btn-primary {
-            background: linear-gradient(to right, var(--primary), var(--primary-light));
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            background: linear-gradient(to right, var(--primary-dark), var(--primary));
-        }
-        
-        .btn-secondary {
-            background: var(--light);
-            color: var(--dark);
-            border: 1px solid var(--border);
-        }
-        
-        .btn-secondary:hover {
-            background: #e9ecef;
-        }
-        
-        .btn-success {
-            background: linear-gradient(to right, var(--secondary), var(--secondary-dark));
-            color: white;
-        }
-        
-        .btn-success:hover {
-            background: linear-gradient(to right, var(--secondary-dark), #219653);
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 8px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-        
-        .invoice-preview {
-            border: 1px solid var(--border);
-            padding: 15px;
-            flex-grow: 1;
-            background: white;
-            overflow: auto;
-            border-radius: 5px;
-            font-size: 12px;
-            max-height: 500px;
-        }
-        
-        .invoice-header {
-            text-align: center;
-            margin-bottom: 15px;
-            border-bottom: 1px solid var(--primary);
-            padding-bottom: 10px;
-        }
-        
-        .invoice-title {
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 5px;
-            color: var(--primary);
-        }
-        
-        .invoice-subtitle {
-            font-size: 12px;
-            color: var(--gray);
-        }
-        
-        .invoice-details {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        
-        @media (max-width: 768px) {
-            .invoice-details {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        .invoice-detail-item {
-            margin-bottom: 6px;
-            display: flex;
-        }
-        
-        .invoice-detail-label {
-            font-weight: 600;
-            width: 120px;
-            color: var(--primary);
-            font-size: 11px;
-        }
-        
-        .invoice-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-            font-size: 11px;
-        }
-        
-        .invoice-table th, .invoice-table td {
-            border: 1px solid var(--border);
-            padding: 6px;
-            text-align: center;
-        }
-        
-        .invoice-table th {
-            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
-            color: white;
-            font-weight: 600;
-        }
-        
-        .invoice-table tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
-        
-        .invoice-totals {
-            width: 100%;
-            margin-bottom: 15px;
-        }
-        
-        .invoice-totals table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        
-        .invoice-totals td {
-            padding: 6px 8px;
-            border-bottom: 1px solid var(--border);
-        }
-        
-        .invoice-totals tr:last-child td {
-            border-bottom: none;
-        }
-        
-        .invoice-totals .total-label {
-            font-weight: 700;
-            text-align: right;
-            color: var(--primary);
-            font-size: 11px;
-        }
-        
-        .invoice-totals .total-value {
-            text-align: left;
-            font-weight: 600;
-            font-size: 11px;
-        }
-        
-        .invoice-footer {
-            margin-top: 15px;
-            border-top: 1px solid var(--border);
-            padding-top: 10px;
-            font-size: 10px;
-            color: var(--gray);
-        }
-        
-        .invoice-note {
-            margin-bottom: 5px;
-            padding: 4px 6px;
-            background: #f8f9fa;
-            border-right: 2px solid var(--warning);
-            border-radius: 3px;
-        }
-        
-        .signature-area {
-            margin-top: 20px;
-            text-align: left;
-        }
-        
-        .signature-line {
-            width: 150px;
-            border-bottom: 1px solid var(--border);
-            margin-top: 25px;
-        }
-        
-        .success-message {
-            background: var(--success);
-            color: white;
-            padding: 8px 10px;
-            border-radius: 5px;
-            margin-top: 10px;
-            text-align: center;
-            font-weight: 500;
-            font-size: 12px;
-        }
-        
-        .hidden {
-            display: none;
-        }
-        
-        footer {
-            margin-top: 20px;
-            text-align: center;
-            padding: 15px;
-            background: var(--dark);
-            color: white;
-            border-radius: 5px;
-            font-size: 12px;
-        }
-        
-        .footer-contact {
-            margin-top: 5px;
-            font-size: 12px;
-        }
-        
-        .designer-credit {
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 11px;
-            color: rgba(255, 255, 255, 0.7);
-        }
-        
-        .compact-view {
-            display: none;
-        }
-        
-        @media (max-height: 700px) {
-            .compact-view {
-                display: block;
-            }
-            
-            .invoice-preview {
-                max-height: 350px;
-            }
-            
-            .main-content {
-                gap: 10px;
-            }
-            
-            .form-section, .preview-section {
-                padding: 10px;
-            }
-        }
-        
-        .export-container {
-            padding: 20px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            margin-top: 15px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aje ajmar - فيديو PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{background:#021533;font-family:Cairo,sans-serif;padding:10px;color:#fff;margin:0}
+.box{max-width:900px;margin:auto}
+.card{background:#081a33;padding:14px;border-radius:14px;border:1px solid #164a6b;margin-bottom:10px}
+h3{color:#00e5ff;margin:8px 0}
+label{display:block;font-size:13px;margin:8px 0 4px;color:#b8d0e8}
+input[type=text],select{width:100%;padding:11px;border-radius:10px;border:1px solid #164a6b;background:#04122a;color:#fff;font-family:Cairo,sans-serif}
+input[type=file]{width:100%;padding:8px;background:#04122a;border-radius:10px}
+input[type=range]{width:100%;accent-color:#00e5ff}
+button{padding:13px;border:none;border-radius:12px;font-weight:900;font-family:Cairo,sans-serif;cursor:pointer;font-size:15px;width:100%;margin-top:8px}
+.b1{background:#00e5ff;color:#021533}.b2{background:#9c27b0;color:#fff}.b3{background:#ff4757;color:#fff}.b4{background:#0f766e;color:#fff}
+canvas{width:100%;border-radius:12px;background:#000;display:block}
+.status{padding:10px;border-radius:10px;text-align:center;font-size:13px;font-weight:700;margin-top:10px;background:#04122a;border:1px solid #164a6b}
+.ok{color:#00e5ff}.err{color:#ff4757}.busy{color:#ffc107}
+.timer{text-align:center;font-size:28px;font-weight:900;color:#ff4757;display:none}.timer.show{display:block}
+#realVideo{width:100%;border-radius:12px;background:#000;display:block;margin-top:8px}
+#realAudio{width:100%;border-radius:12px;display:none;margin-top:8px}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="logo-section">
-                <div class="logo">المكتب الوطني<br>لخدمات الماء</div>
-                <div>
-                    <h1 class="app-title">نظام فواتير المياه الإلكتروني</h1>
-                    <p class="app-subtitle">الحل المتكامل لإدارة فواتير المياه</p>
-                    <div class="contact-info">للتواصل: 26361821</div>
-                </div>
-            </div>
-        </header>
-        
-        <div class="main-content">
-            <div class="form-section">
-                <h2 class="section-title">إدخال بيانات الفاتورة</h2>
-                
-                <div class="form-group">
-                    <label for="invoice-year">سنة الفوترة</label>
-                    <input type="number" id="invoice-year" value="2025">
-                </div>
-                
-                <div class="form-group">
-                    <label for="invoice-date">تاريخ الفوترة</label>
-                    <input type="date" id="invoice-date" value="2025-10-25">
-                </div>
-                
-                <div class="form-group">
-                    <label for="invoice-number">رقم الفاتورة</label>
-                    <input type="text" id="invoice-number" value="844/ بوكارة /2025">
-                </div>
-                
-                <div class="form-group">
-                    <label for="water-network">شبكة المياه</label>
-                    <input type="text" id="water-network" value="بوكارة">
-                </div>
-                
-                <div class="form-group">
-                    <label for="quarter">الحي</label>
-                    <input type="text" id="quarter" value="3">
-                </div>
-                
-                <div class="form-group">
-                    <label for="customer-name">اسم المشترك</label>
-                    <input type="text" id="customer-name" value="محمد الأمين سيدين">
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="customer-ref">الرقم المرجعي</label>
-                        <input type="text" id="customer-ref" value="3503GI0303GDBG75">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="bankily-ref">الرقم بنكيلي</label>
-                        <input type="text" id="bankily-ref" value="3503GI0303D13583">
-                    </div>
-                </div>
-                
-                <h3 class="section-title">تفاصيل الاستهلاك</h3>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="old-index">قراءة العداد القديمة</label>
-                        <input type="number" id="old-index" value="282.0" step="0.1">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="new-index">قراءة العداد الجديدة</label>
-                        <input type="number" id="new-index" value="307.0" step="0.1">
-                    </div>
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="first-tier-price">سعر الشريحة الأولى</label>
-                        <input type="number" id="first-tier-price" value="9.9" step="0.1">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="second-tier-price">سعر الشريحة الثانية</label>
-                        <input type="number" id="second-tier-price" value="28.3" step="0.1">
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label for="arrears">المتأخرات السابقة</label>
-                    <input type="number" id="arrears" value="-234.3" step="0.1">
-                </div>
-                
-                <div class="form-group">
-                    <label for="fixed-tax">الضريبة الثابتة</label>
-                    <input type="number" id="fixed-tax" value="110.0" step="0.1">
-                </div>
-                
-                <div class="action-buttons">
-                    <button class="btn btn-primary" id="generate-btn">
-                        <span>إنشاء الفاتورة</span>
-                    </button>
-                    <button class="btn btn-secondary" id="reset-btn">
-                        <span>إعادة تعيين</span>
-                    </button>
-                </div>
-                
-                <div id="success-message" class="success-message hidden">
-                    تم إنشاء الفاتورة بنجاح!
-                </div>
-            </div>
-            
-            <div class="preview-section">
-                <h2 class="section-title">معاينة الفاتورة</h2>
-                
-                <div class="invoice-preview" id="invoice-preview">
-                    <div class="invoice-header">
-                        <div class="invoice-title">OFFICE NATIONAL DES SERVICES D'EAU EN MILIEU RURAL (ONSER)</div>
-                        <div class="invoice-subtitle">المكتب الوطني لخدمات الماء في الوسط الريفي (م.و.خ.م.ر)</div>
-                        <div class="invoice-subtitle">Département Commercial - القطاع التجاري</div>
-                    </div>
-                    
-                    <div class="invoice-details">
-                        <div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">L'Année de Facture:</span>
-                                <span id="preview-year">2025</span>
-                            </div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">DATE DE RELEVE:</span>
-                                <span id="preview-date">25/10/2025</span>
-                            </div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">FACTURE N°:</span>
-                                <span id="preview-number">844/ BOUGAARA /2025</span>
-                            </div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">A.E.P de:</span>
-                                <span id="preview-network">BOUGAARA</span>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">Quartier:</span>
-                                <span id="preview-quarter">3</span>
-                            </div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">Abonné:</span>
-                                <span id="preview-customer">MED LEMIN SIDINE</span>
-                            </div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">Ref Abonné:</span>
-                                <span id="preview-ref">3503GI0303GDBG75</span>
-                            </div>
-                            <div class="invoice-detail-item">
-                                <span class="invoice-detail-label">Ref Bankily:</span>
-                                <span id="preview-bankily">3503GI0303D13583</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <table class="invoice-table">
-                        <thead>
-                            <tr>
-                                <th>N°</th>
-                                <th>N° Compteur<br>رقم الحاسبة</th>
-                                <th>Ancien Index<br>العداد القديم</th>
-                                <th>Nouvel Index<br>العداد الجديد</th>
-                                <th>Consommation Facturée<br>الإستهلاك المفوتر</th>
-                                <th>Prix<br>السعر</th>
-                                <th>Montant dû<br>المبلغ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>1</td>
-                                <td>1ere Tranche :BG75</td>
-                                <td id="preview-old-index">282.0</td>
-                                <td>20.0</td>
-                                <td id="preview-first-consumption">9.9</td>
-                                <td id="preview-first-price">9.9</td>
-                                <td id="preview-first-amount">198.0</td>
-                            </tr>
-                            <tr>
-                                <td></td>
-                                <td>2ieme Tranche :BG75</td>
-                                <td></td>
-                                <td id="preview-new-index">307.0</td>
-                                <td id="preview-second-consumption">5.0</td>
-                                <td id="preview-second-price">28.3</td>
-                                <td id="preview-second-amount">141.5</td>
-                            </tr>
-                            <tr>
-                                <td colspan="6" style="text-align: left; font-weight: bold;">Total المجموع</td>
-                                <td id="preview-total">339.5</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    
-                    <div class="invoice-totals">
-                        <table>
-                            <tr>
-                                <td class="total-label">Arrières المتأخرات</td>
-                                <td class="total-value" id="preview-arrears">-234.3</td>
-                            </tr>
-                            <tr>
-                                <td class="total-label">Tax Fix . 55/Mois الضريبة الثابتة</td>
-                                <td class="total-value" id="preview-tax">110.0</td>
-                            </tr>
-                            <tr>
-                                <td class="total-label">Total G المجموع العام</td>
-                                <td class="total-value" id="preview-general-total">215.2</td>
-                            </tr>
-                            <tr>
-                                <td class="total-label">Soit en MRO مايعادل</td>
-                                <td class="total-value" id="preview-mro">2,152.0</td>
-                            </tr>
-                        </table>
-                    </div>
-                    
-                    <div class="invoice-footer">
-                        <div class="invoice-note">
-                            NB: La Facture doit être payée à 3 jours de sa reception
-                        </div>
-                        <div class="invoice-note">
-                            Les frais de remise en cas de coupure sont a la charge du client
-                        </div>
-                        <div class="invoice-note">
-                            تنبيه : يجب تسديد هذه الفاتورة في أجل أقصاه 3 أيام من استلامها
-                        </div>
-                        <div class="invoice-note">
-                            في حالة القطع يتحمل الزبون تكاليف ارجاع
-                        </div>
-                        
-                        <div class="signature-area">
-                            <div>Signature التوقيع</div>
-                            <div class="signature-line"></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="action-buttons">
-                    <button class="btn btn-success" id="download-png-btn">
-                        <span>تحميل كصورة</span>
-                    </button>
-                    <button class="btn btn-success" id="download-pdf-btn">
-                        <span>تحميل كPDF</span>
-                    </button>
-                    <button class="btn btn-primary" id="print-btn">
-                        <span>طباعة الفاتورة</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-        
-        <footer>
-            <div class="footer-contact">
-                للاستفسارات والدعم الفني: 26361821
-            </div>
-            <div class="designer-credit">
-                تم التصميم والتطوير بواسطة <strong>تصميم أج آجمار</strong> - جميع الحقوق محفوظة 2025
-            </div>
-        </footer>
-    </div>
+<div class="box">
+<div class="card">
+<h3>1 - ارفع الفيديو أو الصورة</h3>
+<input type="file" id="videoUp" accept="video/*">
+<video id="realVideo" playsinline controls muted></video>
+<div id="debug" style="text-align:center;font-size:13px;color:#ffc107;margin-top:6px">بانتظار رفع الفيديو...</div>
+<label>نص الخبر (السطر الأول أبيض والباقي أزرق)</label><input type="text" id="fullText" value="رئيس الجمهوريه يتوجه الي تركيا ويودع من قبل وزير الداخلية" maxlength="110">
+<label>اسم الصفحة</label><input type="text" id="pageName" value="أجه آجمار">
+<label>الاسم بالأسفل</label><input type="text" id="fixedName" value="Aje ajmar">
+<label>الهاتف</label><input type="text" id="phoneText" value="26361821">
+<label>📢 نص الزر الترويجي CTA (اتركه فارغاً لإخفائه)</label>
+<input type="text" id="ctaText" value="⬇️ حمّل التطبيق الآن" maxlength="40">
+<label>شعار الصفحة (اختياري - يستبدل الأيقونة)</label><input type="file" id="logoUp" accept="image/*">
+<label>صورة (اختياري - بدل الفيديو)</label><input type="file" id="imgUp" accept="image/*">
+<label>صوت (اختياري - لدمجه مع الصورة)</label><input type="file" id="audioUp" accept="audio/*">
+<audio id="realAudio" controls></audio>
+<label>📐 جودة الإخراج</label>
+<select id="resSel">
+<option value="720">720 - أسرع وأثبت (مُوصى به للهاتف)</option>
+<option value="1080">1080 - أعلى جودة (يحتاج هاتفًا قويًا)</option>
+</select>
+<label>🔊 قوة الصوت: <span id="volVal">2.5×</span></label>
+<input type="range" id="vidVol" min="1" max="6" step="0.5" value="2.5">
+<button class="b4" id="btnReplay">🔄 إعادة تشغيل الحركة</button>
+<button class="b2" id="btnStart">🎬 بدء التسجيل</button>
+<button class="b3" id="btnStop" style="display:none">⏹️ إيقاف التسجيل</button>
+<div class="timer" id="timer">00:00</div>
+<button class="b1" id="btnDownload" style="display:none">⬇️ تحميل الفيديو</button>
+<div class="status" id="status">ارفع الفيديو أو الصورة ثم اضغط تسجيل</div>
+<div style="font-size:12px;color:#7a9bbf;margin-top:8px">⚠️ افتح في Chrome وليس داخل واتساب. في واتساب: النقاط الثلاثة ← فتح في المتصفح<br>✅ لما ينتهي الفيديو، التسجيل ينتهي وحده. أو اضغط إيقاف قبل ذلك.<br>🖼️ صورة + صوت: سينتهي التسجيل تلقائياً عند انتهاء الصوت.<br>💡 إذا توقف الفيديو أثناء التسجيل: اختر 720، أو استخدم فيديو أصغر (H.264 / MP4).</div>
+</div>
+<div class="card"><h3>2 - المعاينة</h3><canvas id="c" width="720" height="720"></canvas></div>
+</div>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const W=1600,CY='#00e5ff';
+let CW=720,S=CW/W;
+const cv=$('c'), mctx=cv.getContext('2d',{alpha:false});
+const sc=document.createElement('canvas'); sc.width=sc.height=CW; const sctx=sc.getContext('2d');
+let x=mctx;
+const videoEl=$('realVideo'), audioEl=$('realAudio'), statusEl=$('status'), timerEl=$('timer');
+let img=null, logoImg=null, videoReady=false, soundOn=true;
+let audioReady=false, audioSrcMade=false, audioGain=null;
+let isRecording=false, recorder=null, chunks=[], stream=null, timerInt=null, startTime=0, lastDraw=0;
+let stopNote='', lastVT=0, lastVTime=0;
+let ffmpeg = null;
+const { fetchFile } = FFmpegUtil;
 
-    <script>
-        // عناصر DOM
-        const generateBtn = document.getElementById('generate-btn');
-        const resetBtn = document.getElementById('reset-btn');
-        const downloadPngBtn = document.getElementById('download-png-btn');
-        const downloadPdfBtn = document.getElementById('download-pdf-btn');
-        const printBtn = document.getElementById('print-btn');
-        const successMessage = document.getElementById('success-message');
-        
-        // عناصر الإدخال
-        const invoiceYear = document.getElementById('invoice-year');
-        const invoiceDate = document.getElementById('invoice-date');
-        const invoiceNumber = document.getElementById('invoice-number');
-        const waterNetwork = document.getElementById('water-network');
-        const quarter = document.getElementById('quarter');
-        const customerName = document.getElementById('customer-name');
-        const customerRef = document.getElementById('customer-ref');
-        const bankilyRef = document.getElementById('bankily-ref');
-        const oldIndex = document.getElementById('old-index');
-        const newIndex = document.getElementById('new-index');
-        const firstTierPrice = document.getElementById('first-tier-price');
-        const secondTierPrice = document.getElementById('second-tier-price');
-        const arrears = document.getElementById('arrears');
-        const fixedTax = document.getElementById('fixed-tax');
-        
-        // عناصر المعاينة
-        const previewYear = document.getElementById('preview-year');
-        const previewDate = document.getElementById('preview-date');
-        const previewNumber = document.getElementById('preview-number');
-        const previewNetwork = document.getElementById('preview-network');
-        const previewQuarter = document.getElementById('preview-quarter');
-        const previewCustomer = document.getElementById('preview-customer');
-        const previewRef = document.getElementById('preview-ref');
-        const previewBankily = document.getElementById('preview-bankily');
-        const previewOldIndex = document.getElementById('preview-old-index');
-        const previewNewIndex = document.getElementById('preview-new-index');
-        const previewFirstConsumption = document.getElementById('preview-first-consumption');
-        const previewFirstPrice = document.getElementById('preview-first-price');
-        const previewFirstAmount = document.getElementById('preview-first-amount');
-        const previewSecondConsumption = document.getElementById('preview-second-consumption');
-        const previewSecondPrice = document.getElementById('preview-second-price');
-        const previewSecondAmount = document.getElementById('preview-second-amount');
-        const previewTotal = document.getElementById('preview-total');
-        const previewArrears = document.getElementById('preview-arrears');
-        const previewTax = document.getElementById('preview-tax');
-        const previewGeneralTotal = document.getElementById('preview-general-total');
-        const previewMro = document.getElementById('preview-mro');
-        
-        // تهيئة القيم الافتراضية
-        function initializeValues() {
-            // حساب الاستهلاك والمدفوعات بناءً على القيم المدخلة
-            const oldIndexVal = parseFloat(oldIndex.value) || 0;
-            const newIndexVal = parseFloat(newIndex.value) || 0;
-            const firstTierPriceVal = parseFloat(firstTierPrice.value) || 0;
-            const secondTierPriceVal = parseFloat(secondTierPrice.value) || 0;
-            const arrearsVal = parseFloat(arrears.value) || 0;
-            const fixedTaxVal = parseFloat(fixedTax.value) || 0;
-            
-            // حساب الاستهلاك
-            const firstTierConsumption = Math.min(20, newIndexVal - oldIndexVal);
-            const secondTierConsumption = Math.max(0, newIndexVal - oldIndexVal - 20);
-            
-            // حساب المبالغ
-            const firstTierAmount = firstTierConsumption * firstTierPriceVal;
-            const secondTierAmount = secondTierConsumption * secondTierPriceVal;
-            const totalConsumption = firstTierAmount + secondTierAmount;
-            const generalTotal = totalConsumption + arrearsVal + fixedTaxVal;
-            const mroEquivalent = generalTotal * 10; // تحويل إلى MRO
-            
-            // تحديث المعاينة
-            previewYear.textContent = invoiceYear.value;
-            
-            // تنسيق التاريخ
-            const dateObj = new Date(invoiceDate.value);
-            const formattedDate = `${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}`;
-            previewDate.textContent = formattedDate;
-            
-            previewNumber.textContent = invoiceNumber.value;
-            previewNetwork.textContent = waterNetwork.value;
-            previewQuarter.textContent = quarter.value;
-            previewCustomer.textContent = customerName.value;
-            previewRef.textContent = customerRef.value;
-            previewBankily.textContent = bankilyRef.value;
-            previewOldIndex.textContent = oldIndexVal.toFixed(1);
-            previewNewIndex.textContent = newIndexVal.toFixed(1);
-            previewFirstConsumption.textContent = firstTierConsumption.toFixed(1);
-            previewFirstPrice.textContent = firstTierPriceVal.toFixed(1);
-            previewFirstAmount.textContent = firstTierAmount.toFixed(1);
-            previewSecondConsumption.textContent = secondTierConsumption.toFixed(1);
-            previewSecondPrice.textContent = secondTierPriceVal.toFixed(1);
-            previewSecondAmount.textContent = secondTierAmount.toFixed(1);
-            previewTotal.textContent = totalConsumption.toFixed(1);
-            previewArrears.textContent = arrearsVal.toFixed(1);
-            previewTax.textContent = fixedTaxVal.toFixed(1);
-            previewGeneralTotal.textContent = generalTotal.toFixed(1);
-            previewMro.textContent = mroEquivalent.toFixed(1);
+/* ==================== نظام الحركة ==================== */
+let animStart = 0;
+let animLoop = false;
+const ANIM_TOTAL = 4.2;   // مدة الحركة الكاملة (ثانية)
+const ANIM_HOLD  = 2.5;   // ثبات (للمعاينة فقط)
+
+function startAnim(loop){
+  animStart = performance.now();
+  animLoop = loop === true;
+}
+function getAnimT(){
+  if(!animStart) return 0;
+  let t = (performance.now() - animStart) / 1000;
+  if(animLoop && t > ANIM_TOTAL + ANIM_HOLD){ animStart = performance.now(); t = 0; }
+  return t;
+}
+// easing: ease-out cubic
+function ph(t, start, dur){
+  if(t <= start) return 0;
+  if(t >= start + dur) return 1;
+  const p = (t - start) / dur;
+  return 1 - Math.pow(1 - p, 3);
+}
+
+/* ==================== الجسيمات ==================== */
+const particles = [];
+for(let i=0;i<28;i++){
+  particles.push({
+    x: Math.random()*W, y: Math.random()*W,
+    vx:(Math.random()-0.5)*25, vy:(Math.random()-0.5)*25,
+    r:0.8+Math.random()*1.5, op:0.10+Math.random()*0.22,
+    phase:Math.random()*Math.PI*2
+  });
+}
+function renderParticles(){
+  const now = performance.now();
+  for(let i=0;i<particles.length;i++){
+    const p = particles[i];
+    p.x += p.vx * 0.04; p.y += p.vy * 0.04;
+    if(p.x < 0) p.x += W; else if(p.x > W) p.x -= W;
+    if(p.y < 0) p.y += W; else if(p.y > W) p.y -= W;
+    const twinkle = 0.5 + 0.5*Math.sin(now/800 + p.phase);
+    x.globalAlpha = p.op * twinkle;
+    x.fillStyle = '#00e5ff';
+    x.beginPath(); x.arc(p.x, p.y, p.r, 0, Math.PI*2); x.fill();
+  }
+  x.globalAlpha = 1;
+}
+
+async function loadFFmpeg(){
+  if(ffmpeg) return ffmpeg;
+  setStatus('busy','⏳ جاري تحميل محول الفيديو...');
+  ffmpeg = new FFmpeg();
+  ffmpeg.on('log',({message})=>console.log(message));
+  const baseURL='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+  await ffmpeg.load({
+    coreURL: await FFmpegUtil.toBlobURL(`${baseURL}/ffmpeg-core.js`,'text/javascript'),
+    wasmURL: await FFmpegUtil.toBlobURL(`${baseURL}/ffmpeg-core.wasm`,'application/wasm'),
+  });
+  return ffmpeg;
+}
+function setStatus(cls,msg){statusEl.className='status '+cls; statusEl.innerHTML=msg;}
+function setRes(n){CW=n; S=CW/W; cv.width=cv.height=CW; sc.width=sc.height=CW; renderBg();}
+$('resSel').addEventListener('change',e=>{ if(isRecording){ e.target.value=String(CW); return; } setRes(parseInt(e.target.value)); });
+
+/* ==================== أدوات رسم ==================== */
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w,b,a+w,b+r);x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath();}
+function poly(p){x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)x.lineTo(p[i][0],p[i][1]);x.closePath();}
+function glow(c,b){x.shadowColor=c;x.shadowBlur=b;}
+function person(cx,cy,s){
+  let g=x.createLinearGradient(0,cy-s/2,0,cy+s/2);g.addColorStop(0,'#35e0ff');g.addColorStop(1,'#00a9e8');
+  x.fillStyle=g;
+  x.beginPath();x.arc(cx,cy-s*0.2,s*0.26,0,Math.PI*2);x.fill();
+  x.beginPath();x.moveTo(cx-s*0.5,cy+s*0.5);
+  x.bezierCurveTo(cx-s*0.5,cy+s*0.12,cx-s*0.3,cy+s*0.1,cx,cy+s*0.1);
+  x.bezierCurveTo(cx+s*0.3,cy+s*0.1,cx+s*0.5,cy+s*0.12,cx+s*0.5,cy+s*0.5);
+  x.closePath();x.fill();
+}
+function logoOrIcon(cx,cy,s){
+  if(logoImg){
+    let r=s/2;
+    x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();
+    let m=Math.min(logoImg.width,logoImg.height);
+    x.drawImage(logoImg,(logoImg.width-m)/2,(logoImg.height-m)/2,m,m,cx-r,cy-r,s,s);
+    x.restore();
+    x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=CY;x.lineWidth=3;x.stroke();
+  }else person(cx,cy,s);
+}
+function circleIcon(cx,cy){
+  x.beginPath();x.arc(cx,cy,35,0,Math.PI*2);
+  x.fillStyle='rgba(0,229,255,0.12)';x.fill();
+  x.save();glow(CY,10);x.strokeStyle=CY;x.lineWidth=3;x.stroke();x.restore();
+}
+function iconFB(cx,cy){circleIcon(cx,cy);x.fillStyle='#fff';x.font='900 50px Cairo, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillText('f',cx+2,cy+6);}
+function iconIG(cx,cy){circleIcon(cx,cy);x.strokeStyle='#fff';x.lineWidth=3.5;rr(cx-16,cy-16,32,32,9);x.stroke();x.beginPath();x.arc(cx,cy,7.5,0,Math.PI*2);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(cx+10,cy-10,2.4,0,Math.PI*2);x.fill();}
+function iconYT(cx,cy){circleIcon(cx,cy);x.fillStyle='#fff';rr(cx-21,cy-15,42,30,9);x.fill();x.fillStyle='#0a3a5e';x.beginPath();x.moveTo(cx-6,cy-8);x.lineTo(cx+9,cy);x.lineTo(cx-6,cy+8);x.closePath();x.fill();}
+function iconTT(cx,cy){
+  circleIcon(cx,cy);x.lineCap='round';x.lineJoin='round';
+  function note(dx,dy,c){x.strokeStyle=c;x.lineWidth=5.5;x.beginPath();x.moveTo(cx+4+dx,cy-17+dy);x.lineTo(cx+4+dx,cy+8+dy);x.stroke();x.beginPath();x.arc(cx-3+dx,cy+9+dy,7.5,0,Math.PI*2);x.stroke();x.beginPath();x.moveTo(cx+4+dx,cy-17+dy);x.quadraticCurveTo(cx+6+dx,cy-8+dy,cx+16+dx,cy-8+dy);x.stroke();}
+  note(-2,1,'#00e5ff');note(0,0,'#fff');x.lineCap='butt';
+}
+function trace(pts){
+  x.save();x.strokeStyle='rgba(0,229,255,0.45)';x.lineWidth=2;glow(CY,8);x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1]);x.stroke();
+  x.fillStyle=CY;[pts[0],pts[pts.length-1]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],4,0,Math.PI*2);x.fill();});x.restore();
+}
+function wrap(text,maxW,fs){
+  x.font='900 '+fs+'px Cairo, sans-serif';
+  let words=text.split(/\s+/).filter(Boolean),lines=[],cur='';
+  for(let w of words){let t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}
+  if(cur)lines.push(cur);return lines;
+}
+
+/* ==================== الخلفية الثابتة (تُحسب مرة) ==================== */
+function renderBg(){
+  x = sctx;
+  x.setTransform(S,0,0,S,0,0);
+  x.clearRect(0,0,W,W);
+  let g=x.createLinearGradient(0,0,0,W);g.addColorStop(0,'#071c3f');g.addColorStop(1,'#020b20');
+  x.fillStyle=g;x.fillRect(0,0,W,W);
+  x.save();x.strokeStyle='rgba(0,229,255,0.06)';x.lineWidth=1;
+  for(let i=0;i<=W;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,W);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke();}
+  x.restore();
+  trace([[32,300],[32,1000]]);trace([[52,420],[52,560],[34,580]]);trace([[10,1180],[10,1420]]);
+  trace([[1568,330],[1568,1000]]);trace([[1548,430],[1548,640],[1566,660]]);trace([[1590,1150],[1590,1400]]);
+  trace([[30,1370],[110,1370],[150,1410],[420,1410]]);trace([[1570,1360],[1480,1360],[1440,1400],[1250,1400]]);
+  trace([[40,120],[100,120],[140,80]]);trace([[1560,120],[1520,120],[1490,160]]);
+  // إطار خارجي نابض
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 900);
+  x.save(); glow(CY, 10 + 6*pulse);
+  x.strokeStyle='rgba(0,229,255,' + (0.45 + 0.25*pulse) + ')';
+  x.lineWidth=3;
+  rr(8,8,W-16,W-16,26);
+  x.stroke(); x.restore();
+  x.setTransform(1,0,0,1,0,0);
+  x = mctx;
+}
+
+/* ==================== الرأس (ينزلق من أعلى) ==================== */
+function renderHeader(p){
+  if(p < 0.01) return;
+  const dy = -240 * (1 - p);
+  x.save();
+  x.globalAlpha = p;
+  poly([[195,32+dy],[1575,32+dy],[1480,160+dy],[110,160+dy]]);
+  let hg = x.createLinearGradient(0,32+dy,0,160+dy);
+  hg.addColorStop(0,'#0a1f45'); hg.addColorStop(1,'#0b4a72');
+  x.fillStyle = hg; x.fill();
+  glow(CY,14); x.strokeStyle = CY; x.lineWidth = 3.5; x.stroke();
+  x.shadowBlur = 0;
+  let pt = $('pageName').value || 'أجه آجمار';
+  x.font = '900 80px Cairo, sans-serif'; x.direction = 'rtl';
+  let tw = x.measureText(pt).width, total = tw + 30 + 70, sx = 800 - total/2;
+  x.textAlign='center'; x.textBaseline='middle';
+  x.save(); glow(CY,12); x.fillStyle='#17cfff'; x.fillText(pt, sx + tw/2, 98 + dy); x.restore();
+  logoOrIcon(sx + total - 35, 96 + dy, 72);
+  x.restore();
+}
+
+/* ==================== الإطار الرئيسي (يكبر من المركز) ==================== */
+function renderMainFrame(p){
+  if(p < 0.01) return;
+  const cx = 800, cy = 647.5;
+  const scale = 0.85 + 0.15 * p;
+  x.save();
+  x.globalAlpha = p;
+  x.translate(cx, cy); x.scale(scale, scale); x.translate(-cx, -cy);
+  x.fillStyle = '#000'; rr(85,170,1430,955,18); x.fill();
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now()/900);
+  glow(CY, 12 + 8*pulse); x.strokeStyle = CY; x.lineWidth = 4;
+  rr(85,170,1430,955,18); x.stroke();
+  x.restore();
+}
+
+/* ==================== المحتوى (صورة/فيديو) مع zoom-in ==================== */
+function renderContent(p){
+  const ix=87, iy=172, iw=1426, ih=951;
+  x.save();
+  x.globalAlpha = p;
+  const scale = 1 + 0.05 * (1 - p);
+  const cx = ix + iw/2, cy = iy + ih/2;
+  x.translate(cx, cy); x.scale(scale, scale); x.translate(-cx, -cy);
+  x.save();
+  rr(ix, iy, iw, ih, 16); x.clip();
+  let drew = false;
+  if(img){
+    const va = img.naturalWidth/img.naturalHeight, ta = iw/ih;
+    let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+    if(va > ta){ sw = img.naturalHeight * ta; sx = (img.naturalWidth - sw)/2; }
+    else { sh = img.naturalWidth / ta; sy = (img.naturalHeight - sh)/2; }
+    x.drawImage(img, sx, sy, sw, sh, ix, iy, iw, ih);
+    drew = true;
+  } else if(videoReady && videoEl.readyState >= 2 && videoEl.videoWidth > 0){
+    if(videoEl.paused && isRecording && !videoEl.ended) videoEl.play().catch(()=>{});
+    const vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+    const va = vw/vh, ta = iw/ih;
+    let sw = vw, sh = vh, sx = 0, sy = 0;
+    if(va > ta){ sw = vh * ta; sx = (vw - sw)/2; }
+    else { sh = vw / ta; sy = (vh - sh)/2; }
+    try { x.drawImage(videoEl, sx, sy, sw, sh, ix, iy, iw, ih); drew = true; } catch(e){}
+    $('debug').textContent = 'الفيديو: ' + videoEl.currentTime.toFixed(1) + ' ث / ' + videoEl.duration.toFixed(1) + ' ث';
+  }
+  x.restore(); x.restore();
+  return drew;
+}
+
+/* ==================== النص (يتلاشى + ينزلق) ==================== */
+function renderText(p){
+  if(p < 0.01) return;
+  let h1 = ($('fullText').value || '').slice(0,110).trim();
+  if(!h1) return;
+  let fs = 92, lines = [];
+  for(fs = 92; fs >= 56; fs -= 4){
+    lines = wrap(h1, 1380, fs);
+    if(lines.length <= 2) break;
+  }
+  if(lines.length > 3) lines = lines.slice(0, 3);
+  const lh = fs * 1.28;
+  const top = 1132 + (313 - lines.length * lh)/2 + lh/2 + 4;
+  const dy = 40 * (1 - p);
+  x.save();
+  x.globalAlpha = p;
+  x.font = '900 ' + fs + 'px Cairo, sans-serif';
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  lines.forEach((l, i) => {
+    x.save();
+    if(i === 0){
+      x.fillStyle = '#fff';
+      x.shadowColor = 'rgba(255,255,255,0.4)'; x.shadowBlur = 8;
+    } else {
+      let tg = x.createLinearGradient(300,0,1300,0);
+      tg.addColorStop(0,'#1ea8ff'); tg.addColorStop(1,'#10c0ff');
+      x.fillStyle = tg;
+      x.shadowColor = 'rgba(0,229,255,0.4)'; x.shadowBlur = 8;
+    }
+    x.fillText(l, W/2, top + i*lh + dy);
+    x.restore();
+  });
+  x.restore();
+}
+
+/* ==================== الشريط السفلي (ينزلق من الأسفل) ==================== */
+function renderBottomBar(p){
+  if(p < 0.01) return;
+  const dy = 320 * (1 - p);
+  x.save();
+  x.globalAlpha = p;
+  x.translate(0, dy);
+  poly([[235,1132],[1572,1132],[1572,1330],[1455,1445],[150,1445],[28,1325]]);
+  let ng=x.createLinearGradient(0,1132,0,1445);
+  ng.addColorStop(0,'#061836'); ng.addColorStop(1,'#04122c');
+  x.fillStyle=ng; x.fill();
+  glow(CY,10); x.strokeStyle='rgba(0,229,255,0.7)'; x.lineWidth=2.5; x.stroke();
+  x.shadowBlur = 0;
+  // شريط سفلي علوي (الأيقونات + الاسم + الهاتف)
+  x.save();
+  rr(50,1470,1500,100,50);
+  x.fillStyle='rgba(2,10,29,.96)'; x.fill();
+  glow(CY,14); x.strokeStyle=CY; x.lineWidth=3; x.stroke();
+  x.restore();
+  let cy2 = 1520;
+  iconFB(187,cy2); iconIG(289,cy2); iconYT(390,cy2); iconTT(490,cy2);
+  let nt = $('fixedName').value || 'Aje ajmar';
+  x.font='800 44px Cairo, sans-serif'; x.direction='ltr';
+  let nw = x.measureText(nt).width;
+  let gt = nw + 16 + 40, gs = 880 - gt/2;
+  x.textAlign='center'; x.textBaseline='middle';
+  x.fillStyle='#e6f8ff'; x.fillText(nt, gs + nw/2, cy2 + 2);
+  logoOrIcon(gs + nw + 16 + 20, cy2, 44);
+  // الهاتف مع نبض
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 700);
+  x.font='900 46px Cairo, sans-serif'; x.direction='ltr';
+  x.textAlign='center'; x.textBaseline='middle';
+  x.save();
+  glow(CY, 10 + 8*pulse);
+  x.fillStyle = 'rgb(' + Math.round(53 + 20*pulse) + ',' + Math.round(220 + 30*pulse) + ',255)';
+  x.fillText($('phoneText').value || '26361821', 1390, cy2 + 2);
+  x.restore();
+  x.restore();
+}
+
+/* ==================== زر CTA نابض ==================== */
+function renderCTA(p){
+  if(p < 0.01) return;
+  const cta = ($('ctaText').value || '').trim();
+  if(!cta) return;
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 500);
+  const scale = 1 + 0.03 * pulse;
+  const cx = 800, cy = 1640;
+  x.save();
+  x.globalAlpha = p;
+  x.translate(cx, cy); x.scale(scale, scale); x.translate(-cx, -cy);
+  // خلفية الزر
+  x.save();
+  let cg = x.createLinearGradient(400, cy-40, 1200, cy+40);
+  cg.addColorStop(0, '#ffd700');
+  cg.addColorStop(1, '#ff9800');
+  x.fillStyle = cg;
+  rr(400, cy-42, 800, 84, 42); x.fill();
+  glow('#ffd700', 20 + 12*pulse); x.strokeStyle = '#fff'; x.lineWidth = 3;
+  rr(400, cy-42, 800, 84, 42); x.stroke();
+  x.restore();
+  // نص الزر
+  x.font = '900 50px Cairo, sans-serif';
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#000';
+  x.fillText(cta, cx, cy + 2);
+  x.restore();
+}
+
+/* ==================== الرسم الكامل ==================== */
+function draw(t){
+  x = mctx;
+  x.setTransform(1,0,0,1,0,0);
+  x.clearRect(0,0,CW,CW);
+  x.drawImage(sc, 0, 0);
+  x.setTransform(S,0,0,S,0,0);
+
+  // جسيمات (خلف كل شيء)
+  renderParticles();
+
+  // ترتيب الدخول
+  // 0.0 → رأس | 0.5 → إطار | 0.9 → محتوى | 1.4 → نص | 2.1 → شريط سفلي | 2.6 → CTA
+  const pH = ph(t, 0.0, 0.7);
+  const pF = ph(t, 0.4, 0.6);
+  const pC = ph(t, 0.8, 0.7);
+  const pT = ph(t, 1.3, 0.7);
+  const pB = ph(t, 2.0, 0.7);
+  const pA = ph(t, 2.6, 0.6);
+
+  renderMainFrame(pF);
+  const drew = renderContent(pC);
+  if(!drew){
+    x.fillStyle='#7a9bbf'; x.font='900 46px Cairo, sans-serif';
+    x.direction='rtl'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillText('📹 ارفع فيديو أو صورة', 800, 648);
+  }
+  renderBottomBar(pB);
+  renderText(pT);
+  renderHeader(pH);
+  renderCTA(pA);
+
+  x.setTransform(1,0,0,1,0,0);
+}
+
+/* ==================== حلقة الرسم ==================== */
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(ts - lastDraw < 33) return;
+  lastDraw = ts;
+  const t = getAnimT();
+  draw(t);
+  if(isRecording && stream){
+    const tr = stream.getVideoTracks()[0];
+    if(tr && tr.requestFrame) tr.requestFrame();
+  }
+  // مراقبة الفيديو
+  if(isRecording && videoReady && !img){
+    const vt = videoEl.currentTime;
+    if(Math.abs(vt - lastVT) > 0.05){ lastVT = vt; lastVTime = ts; }
+    else if(!videoEl.ended && ts - lastVTime > 10000){
+      stopNote = '<br>⚠️ توقف الفيديو فتم إنهاء التسجيل - جرب 720 أو فيديو أخف';
+      stopRecording();
+    }
+    if(videoEl.duration && vt >= videoEl.duration - 0.15) stopRecording();
+  }
+  // مراقبة الصوت
+  if(isRecording && img && audioReady && !videoReady){
+    if(audioEl.ended) stopRecording();
+    else if(audioEl.duration && audioEl.currentTime >= audioEl.duration - 0.15) stopRecording();
+    if(audioEl.duration) $('debug').textContent = 'الصوت: ' + audioEl.currentTime.toFixed(1) + ' ث / ' + audioEl.duration.toFixed(1) + ' ث';
+  }
+}
+requestAnimationFrame(loop);
+
+/* ==================== إعادة رسم عند تغيير النصوص ==================== */
+['fullText','pageName','fixedName','phoneText','ctaText'].forEach(id=>{
+  $(id).addEventListener('input',()=>{ renderBg(); });
+});
+(async()=>{try{await Promise.all([document.fonts.load('900 80px Cairo','أجه آجمار'),document.fonts.load('800 44px Cairo','Aje ajmar 0123')]);}catch(e){} renderBg();})();
+
+/* ==================== الصوت ==================== */
+let actx=null, gainNode=null, audioDest=null, videoSrcMade=false, boost=2.5;
+function ensureCtx(){
+  if(actx) return true;
+  try{ actx = new (window.AudioContext||window.webkitAudioContext)(); audioDest = actx.createMediaStreamDestination(); return true; }
+  catch(e){ actx=null; audioDest=null; return false; }
+}
+function setupAudio(){
+  if(!ensureCtx()) return;
+  if(videoSrcMade) return;
+  try{
+    const src = actx.createMediaElementSource(videoEl);
+    gainNode = actx.createGain(); gainNode.gain.value = boost;
+    const comp = actx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=20; comp.ratio.value=6;
+    comp.attack.value=0.003; comp.release.value=0.2;
+    src.connect(gainNode); gainNode.connect(comp); comp.connect(audioDest);
+    src.connect(actx.destination);
+    videoSrcMade = true;
+  }catch(e){}
+}
+function setupAudioFile(){
+  if(!ensureCtx()) return;
+  if(audioSrcMade) return;
+  try{
+    const src = actx.createMediaElementSource(audioEl);
+    audioGain = actx.createGain(); audioGain.gain.value = boost;
+    const comp = actx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=20; comp.ratio.value=6;
+    comp.attack.value=0.003; comp.release.value=0.2;
+    src.connect(audioGain); audioGain.connect(comp); comp.connect(audioDest);
+    src.connect(actx.destination);
+    audioSrcMade = true;
+  }catch(e){}
+}
+$('vidVol').addEventListener('input',e=>{
+  boost = parseFloat(e.target.value); $('volVal').textContent = boost.toFixed(1)+'×';
+  if(gainNode) gainNode.gain.value = boost;
+  if(audioGain) audioGain.gain.value = boost;
+});
+
+/* ==================== الرفع ==================== */
+$('logoUp').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const im=new Image(); im.onload=()=>{ logoImg=im; renderBg(); }; im.src=URL.createObjectURL(f);
+});
+$('videoUp').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  img=null; videoReady=false; videoEl.src=URL.createObjectURL(f); videoEl.load();
+  videoEl.onloadedmetadata=()=>{
+    videoReady=true; videoEl.currentTime=0;
+    videoEl.play().then(()=>{ setStatus('ok','✅ الفيديو يعمل ('+videoEl.videoWidth+'×'+videoEl.videoHeight+') - اضغط تسجيل'); }).catch(()=>{});
+  };
+});
+videoEl.addEventListener('error',()=>{
+  const c = videoEl.error ? videoEl.error.code : 0;
+  if(isRecording){ stopNote = '<br>⚠️ خطأ في الفيديو (رمز '+c+') - حُفظ ما سُجّل'; stopRecording(); }
+  else setStatus('err','⚠️ تعذّر تشغيل الفيديو (رمز '+c+') - جرب MP4 H.264 بدقة أقل');
+});
+cv.addEventListener('click',()=>{ if(videoReady) videoEl.play().catch(()=>{}); });
+$('imgUp').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const im=new Image(); im.onload=()=>{
+    img=im; videoReady=false; videoEl.pause();
+    if(audioReady) setStatus('ok','✅ صورة + صوت جاهز - التسجيل تلقائي');
+    else setStatus('ok','✅ تم تحميل الصورة - التسجيل يدوي');
+  }; im.src=URL.createObjectURL(f);
+});
+$('audioUp').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  audioEl.src = URL.createObjectURL(f); audioEl.load();
+  audioEl.onloadedmetadata = () => {
+    audioReady = true; audioEl.style.display = 'block';
+    if(img) setStatus('ok','✅ صورة + صوت جاهز - التسجيل تلقائي');
+    else setStatus('ok','✅ تم تحميل الصوت - ارفع صورة لدمجها معه');
+  };
+});
+audioEl.addEventListener('error',()=>{
+  const c = audioEl.error ? audioEl.error.code : 0;
+  setStatus('err','⚠️ تعذّر تحميل الصوت (رمز '+c+') - جرب MP3 أو M4A');
+});
+audioEl.addEventListener('ended',()=>{ if(isRecording && img && !videoReady) stopRecording(); });
+
+/* ==================== التسجيل ==================== */
+function stopRecording(){
+  if(!isRecording) return;
+  setStatus('busy','⏳ جاري تجهيز التسجيل...');
+  try{ if(recorder && recorder.state!=='inactive') recorder.stop(); }catch(e){}
+  try{ if(audioReady && !audioEl.paused) audioEl.pause(); }catch(e){}
+}
+videoEl.addEventListener('ended',()=>{ if(isRecording) stopRecording(); });
+function startTimer(){
+  startTime = Date.now(); timerEl.classList.add('show');
+  timerInt = setInterval(()=>{
+    const s = Math.floor((Date.now()-startTime)/1000);
+    timerEl.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  }, 500);
+}
+function stopTimer(){ clearInterval(timerInt); timerEl.classList.remove('show'); }
+
+async function convertToMp4(webmBlob){
+  try{
+    const ff = await loadFFmpeg();
+    setStatus('busy','⏳ جاري تحويل الفيديو إلى MP4...');
+    const inputName = 'input.webm', outputName = 'output.mp4';
+    await ff.writeFile(inputName, await fetchFile(webmBlob));
+    await ff.exec([
+      '-i', inputName,
+      '-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p',
+      '-c:a','aac','-b:a','128k',
+      '-movflags','+faststart',
+      outputName
+    ]);
+    const data = await ff.readFile(outputName);
+    await ff.deleteFile(inputName);
+    await ff.deleteFile(outputName);
+    return new Blob([data.buffer], { type:'video/mp4' });
+  }catch(err){
+    console.error('Conversion error:', err);
+    throw new Error('فشل التحويل إلى MP4');
+  }
+}
+
+$('btnReplay').addEventListener('click', ()=>{
+  renderBg();
+  startAnim(true);
+  setStatus('ok','🔄 إعادة تشغيل الحركة');
+});
+
+$('btnStart').addEventListener('click', async ()=>{
+  if(isRecording) return;
+  if(!videoReady && !img){ setStatus('err','⚠️ ارفع الفيديو أو الصورة أولاً'); return; }
+  try{
+    stopNote = '';
+    renderBg();
+    startAnim(false); // حركة مرة واحدة عند التسجيل
+
+    if(videoReady){
+      videoEl.muted = false; videoEl.volume = 1;
+      setupAudio();
+      if(actx && actx.state === 'suspended') await actx.resume();
+      videoEl.currentTime = 0; await videoEl.play();
+    } else if(img && audioReady){
+      audioEl.muted = false; audioEl.volume = 1;
+      setupAudioFile();
+      if(actx && actx.state === 'suspended') await actx.resume();
+      audioEl.currentTime = 0; await audioEl.play();
+    }
+
+    stream = cv.captureStream(25);
+    let tracks = [...stream.getVideoTracks()];
+
+    if(videoReady && soundOn){
+      if(audioDest){
+        const at = audioDest.stream.getAudioTracks();
+        if(at.length) tracks.push(at[0]);
+      }else{
+        try{
+          const audioStream = videoEl.captureStream ? videoEl.captureStream() : null;
+          if(audioStream){
+            const at = audioStream.getAudioTracks();
+            if(at.length) tracks.push(at[0]);
+          }
+        }catch(e){}
+      }
+    } else if(img && audioReady && soundOn && audioDest){
+      const at = audioDest.stream.getAudioTracks();
+      if(at.length) tracks.push(at[0]);
+    }
+
+    let mime = '';
+    const list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
+    for(const m of list){
+      if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)){ mime = m; break; }
+    }
+    const opts = { videoBitsPerSecond: (CW >= 1080 ? 3500000 : 2000000), audioBitsPerSecond: 128000 };
+    if(mime) opts.mimeType = mime;
+
+    recorder = new MediaRecorder(new MediaStream(tracks), opts);
+    chunks = [];
+    recorder.ondataavailable = e => { if(e.data && e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      stopTimer(); isRecording = false; $('resSel').disabled = false;
+      if(!chunks.length){
+        setStatus('err','⚠️ لم يتم التسجيل - افتح في Chrome' + stopNote);
+        $('btnStart').style.display='block'; $('btnStop').style.display='none';
+        return;
+      }
+      let blob = new Blob(chunks, { type: mime || 'video/webm' });
+      let finalMime = mime || 'video/webm';
+
+      if(finalMime.includes('webm') || !finalMime.includes('mp4')){
+        try{
+          blob = await convertToMp4(blob);
+          finalMime = 'video/mp4';
+        }catch(convErr){
+          setStatus('err','⚠️ ' + convErr.message + ' - تم توفير WebM للتحميل');
+          window._lastBlob = blob; window._lastMime = finalMime;
+          $('btnDownload').style.display='block';
+          $('btnStart').style.display='block'; $('btnStop').style.display='none';
+          return;
         }
-        
-        // تحديث المعاينة عند تحميل الصفحة
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeValues();
-            
-            // تعيين الحد الأدنى للتاريخ إلى اليوم
-            const today = new Date().toISOString().split('T')[0];
-            invoiceDate.min = today;
-        });
-        
-        // تحديث المعاينة عند تغيير القيم
-        const inputs = document.querySelectorAll('input');
-        inputs.forEach(input => {
-            input.addEventListener('input', initializeValues);
-        });
-        
-        // إنشاء الفاتورة
-        generateBtn.addEventListener('click', function() {
-            initializeValues();
-            successMessage.textContent = 'تم إنشاء الفاتورة بنجاح!';
-            successMessage.classList.remove('hidden');
-            
-            // إخفاء رسالة النجاح بعد 3 ثوانٍ
-            setTimeout(() => {
-                successMessage.classList.add('hidden');
-            }, 3000);
-        });
-        
-        // إعادة تعيين النموذج
-        resetBtn.addEventListener('click', function() {
-            invoiceYear.value = '2025';
-            invoiceDate.value = '2025-10-25';
-            invoiceNumber.value = '844/ بوكارة /2025';
-            waterNetwork.value = 'بوكارة';
-            quarter.value = '3';
-            customerName.value = 'محمد الأمين سيدين';
-            customerRef.value = '3503GI0303GDBG75';
-            bankilyRef.value = '3503GI0303D13583';
-            oldIndex.value = '282.0';
-            newIndex.value = '307.0';
-            firstTierPrice.value = '9.9';
-            secondTierPrice.value = '28.3';
-            arrears.value = '-234.3';
-            fixedTax.value = '110.0';
-            
-            initializeValues();
-        });
-        
-        // تحميل الفاتورة كصورة PNG
-        downloadPngBtn.addEventListener('click', function() {
-            const invoiceElement = document.getElementById('invoice-preview');
-            
-            // إنشاء عنصر مؤقت للتصدير بحجم مناسب
-            const tempContainer = document.createElement('div');
-            tempContainer.style.position = 'absolute';
-            tempContainer.style.left = '-9999px';
-            tempContainer.style.top = '0';
-            tempContainer.style.width = '800px';
-            tempContainer.style.padding = '20px';
-            tempContainer.style.background = 'white';
-            tempContainer.style.fontSize = '14px';
-            
-            // نسخ محتوى الفاتورة إلى العنصر المؤقت
-            tempContainer.innerHTML = invoiceElement.innerHTML;
-            document.body.appendChild(tempContainer);
-            
-            html2canvas(tempContainer, {
-                scale: 2,
-                useCORS: true,
-                logging: false,
-                width: tempContainer.scrollWidth,
-                height: tempContainer.scrollHeight
-            }).then(canvas => {
-                // إزالة العنصر المؤقت
-                document.body.removeChild(tempContainer);
-                
-                const link = document.createElement('a');
-                link.download = `فاتورة_مياه_${invoiceNumber.value}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            });
-        });
-        
-        // تحميل الفاتورة كPDF
-        downloadPdfBtn.addEventListener('click', function() {
-            const invoiceElement = document.getElementById('invoice-preview');
-            
-            // إنشاء عنصر مؤقت للتصدير بحجم مناسب
-            const tempContainer = document.createElement('div');
-            tempContainer.style.position = 'absolute';
-            tempContainer.style.left = '-9999px';
-            tempContainer.style.top = '0';
-            tempContainer.style.width = '800px';
-            tempContainer.style.padding = '20px';
-            tempContainer.style.background = 'white';
-            tempContainer.style.fontSize = '14px';
-            
-            // نسخ محتوى الفاتورة إلى العنصر المؤقت
-            tempContainer.innerHTML = invoiceElement.innerHTML;
-            document.body.appendChild(tempContainer);
-            
-            html2canvas(tempContainer, {
-                scale: 2,
-                useCORS: true,
-                logging: false,
-                width: tempContainer.scrollWidth,
-                height: tempContainer.scrollHeight
-            }).then(canvas => {
-                // إزالة العنصر المؤقت
-                document.body.removeChild(tempContainer);
-                
-                const imgData = canvas.toDataURL('image/png');
-                const pdf = new jsPDF('p', 'mm', 'a4');
-                const imgWidth = 190;
-                const pageHeight = 280;
-                const imgHeight = canvas.height * imgWidth / canvas.width;
-                
-                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
-                pdf.save(`فاتورة_مياه_${invoiceNumber.value}.pdf`);
-            });
-        });
-        
-        // طباعة الفاتورة
-        printBtn.addEventListener('click', function() {
-            const invoiceElement = document.getElementById('invoice-preview');
-            const newWindow = window.open('', '_blank');
-            newWindow.document.write(`
-                <html>
-                <head>
-                    <title>طباعة الفاتورة</title>
-                    <style>
-                        body { 
-                            font-family: Arial, sans-serif; 
-                            direction: rtl; 
-                            margin: 15px; 
-                            font-size: 14px;
-                        }
-                        .invoice-header { text-align: center; margin-bottom: 20px; }
-                        .invoice-title { font-size: 18px; font-weight: bold; }
-                        .invoice-subtitle { font-size: 14px; color: #666; }
-                        .invoice-details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-                        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px; }
-                        .invoice-table th, .invoice-table td { border: 1px solid #000; padding: 8px; text-align: center; }
-                        .invoice-totals { width: 100%; margin-bottom: 20px; }
-                        .invoice-footer { margin-top: 20px; }
-                        .invoice-note { margin-bottom: 8px; padding: 5px 8px; background: #f5f5f5; border-right: 2px solid #ffc107; }
-                        .signature-area { margin-top: 30px; }
-                        .signature-line { width: 200px; border-bottom: 1px solid #000; margin-top: 30px; }
-                        @media print {
-                            body { margin: 10px; }
-                            button { display: none; }
-                        }
-                    </style>
-                </head>
-                <body>
-                    ${invoiceElement.innerHTML}
-                    <script>
-                        window.onload = function() {
-                            window.print();
-                        };
-                    <\/script>
-                </body>
-                </html>
-            `);
-            newWindow.document.close();
-        });
-    </script>
+      }
+
+      window._lastBlob = blob; window._lastMime = finalMime;
+      const sizeMB = (blob.size/1048576).toFixed(1);
+      setStatus(stopNote ? 'err' : 'ok',
+        '✅ تم التسجيل - ' + sizeMB + ' MB - ' +
+        (finalMime.includes('mp4') ? 'MP4 (متوافق مع واتساب)' : 'صيغة أخرى') +
+        ' - اضغط تحميل' + stopNote);
+      $('btnDownload').style.display='block';
+      $('btnStart').style.display='block';
+      $('btnStop').style.display='none';
+    };
+
+    recorder.start(500);
+    isRecording = true;
+    startTimer();
+    lastVT = videoEl.currentTime;
+    lastVTime = performance.now();
+    $('resSel').disabled = true;
+    try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){}
+    $('btnStart').style.display='none';
+    $('btnStop').style.display='block';
+    $('btnDownload').style.display='none';
+    setStatus('busy','🔴 جاري التسجيل...');
+  }catch(err){
+    setStatus('err','⚠️ اضغط زر تشغيل ▶️ في الفيديو أولاً ثم اضغط تسجيل');
+  }
+});
+$('btnStop').addEventListener('click', stopRecording);
+$('btnDownload').addEventListener('click', ()=>{
+  const blob = window._lastBlob; if(!blob) return;
+  let ext = 'webm';
+  if(window._lastMime && window._lastMime.includes('mp4')) ext = 'mp4';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'aje_ajmar_' + Date.now() + '.' + ext;
+  a.click();
+  setStatus('ok','✅ تم التحميل');
+});
+window.addEventListener('beforeunload', e=>{ if(isRecording){ e.preventDefault(); e.returnValue = 'التسجيل جارٍ'; }});
+
+/* ==================== بدء التشغيل ==================== */
+renderBg();
+startAnim(true); // معاينة تلقائية عند التحميل
+</script>
 </body>
 </html>
